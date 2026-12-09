@@ -1,0 +1,33 @@
+[package]
+name = "fm-proofs"
+version = "0.1.0-experimental"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+repository = "https://github.com/dire-states/filosophy"
+description = "Sealing and PoSt task binaries (fm-*), one per step; run by the filharmony miner"
+
+[lib]
+name = "fm"
+path = "src/lib.rs"
+
+[dependencies]
+# Pinned to the version filecoin-ffi fe1f0a9 (Lotus 7b87bd61d) links. CPU only.
+filecoin-proofs-api = { version = "=19.1.0", default-features = false, features = ["multicore-sdr"] }
+anyhow = "1.0.97"
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = "1.0.140"
+hex = "0.4"
+base64 = "0.22"
+fil_logger = "0.1.7"
+log = "0.4.27"
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+cuda = ["filecoin-proofs-api/cuda"]
+opencl = ["filecoin-proofs-api/opencl"]
+
+[profile.release]
+debug = 1

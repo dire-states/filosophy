@@ -1,0 +1,4 @@
+# Same toolchain as filecoin-ffi fe1f0a9, which Lotus 7b87bd61d links.
+[toolchain]
+channel = "1.99.1"
+components = ["clippy", "rustfmt"]
