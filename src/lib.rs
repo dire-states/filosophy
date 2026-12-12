@@ -497,6 +497,20 @@ pub fn parse_request<Req: DeserializeOwned>(input: &str) -> Result<Req> {
     serde_json::from_value(req.into()).map_err(|e| bad(e.to_string()))
 }
 
+/// The GPU backend this binary was built with: "cuda", "opencl" or "none".
+/// It goes into every successful reply, so a job record tells which build made
+/// a proof. A GPU build still falls back to the CPU when it finds no usable
+/// device; that shows in the task's log and its duration, not here.
+pub fn gpu_build() -> &'static str {
+    if cfg!(feature = "cuda") {
+        "cuda"
+    } else if cfg!(feature = "opencl") {
+        "opencl"
+    } else {
+        "none"
+    }
+}
+
 /// Runs a task: parses the request from stdin, calls `f`, prints the envelope
 /// and exits. Never returns.
 pub fn run<Req, Resp, F>(f: F) -> !
@@ -519,6 +533,7 @@ where
             let mut v = serde_json::to_value(resp).expect("serialize response");
             let obj = v.as_object_mut().expect("response is an object");
             obj.insert("ok".into(), true.into());
+            obj.insert("gpu".into(), gpu_build().into());
             (v, 0)
         }
         Err(err) => {
@@ -544,6 +559,18 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gpu_build_names_the_feature() {
+        let want = if cfg!(feature = "cuda") {
+            "cuda"
+        } else if cfg!(feature = "opencl") {
+            "opencl"
+        } else {
+            "none"
+        };
+        assert_eq!(gpu_build(), want);
+    }
 
     #[test]
     fn prover_id_is_uvarint_payload() {
