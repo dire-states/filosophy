@@ -94,6 +94,16 @@ fn cc_sector_2kib_end_to_end() {
         "cache_dir": cache, "unsealed_path": unsealed, "sealed_path": sealed,
         "out_file": d.join("pc1.json"),
     }));
+    // A pc1 stopped while it wrote the data tree leaves it half written, at
+    // full size. Run again, pc1 builds it anew instead of reusing it.
+    let tree_d = cache.join("sc-02-data-tree-d.dat");
+    let len = std::fs::metadata(&tree_d).expect("pc1 wrote no tree-d").len();
+    std::fs::write(&tree_d, vec![0; len as usize]).unwrap();
+    ok("fm-pc1", json!({
+        "seal_proof": SEAL_2K, "miner_id": MINER, "sector_number": SECTOR, "ticket": ticket,
+        "cache_dir": cache, "unsealed_path": unsealed, "sealed_path": sealed,
+        "out_file": d.join("pc1.json"),
+    }));
     let pc2 = ok("fm-pc2", json!({
         "pc1_file": d.join("pc1.json"), "cache_dir": cache, "sealed_path": sealed,
     }));
