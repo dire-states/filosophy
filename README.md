@@ -21,7 +21,7 @@ run/               git-ignored: bench output, and run/params for tests
 | Binary | Does | Main inputs | Output |
 |---|---|---|---|
 | `fm-ap` | CC data: zero-filled unsealed file, empty sealed file, cache dir | seal_proof, paths | comm_d |
-| `fm-pc1` | PreCommit 1 (SDR labelling) | seal_proof, miner_id, sector_number, ticket, paths, out_file | PC1 output written to out_file |
+| `fm-pc1` | PreCommit 1 (SDR labelling); run again after a stop, it keeps the complete layers and rebuilds the data tree (tree-d) | seal_proof, miner_id, sector_number, ticket, paths, out_file | PC1 output written to out_file |
 | `fm-pc2` | PreCommit 2 (trees), writes the replica | PC1 output, paths | comm_r, comm_d |
 | `fm-c1` | Commit 1: vanilla proofs for the interactive seed (NI-PoRep: no seed) | + seed, comm_r, comm_d, out_file | C1 output written to out_file |
 | `fm-c2` | Commit 2: the SNARK, checked with verify_seal (NI-PoRep: the SnarkPack aggregate) | C1 output | proof (base64), verified |
@@ -102,7 +102,7 @@ scripts/check-host.sh [dir] [size]   # can this machine seal a sector of that si
   | `CUDA_VISIBLE_DEVICES` | which card(s) to use, by index |
   | `FIL_PROOFS_USE_GPU_COLUMN_BUILDER=1`, `FIL_PROOFS_USE_GPU_TREE_BUILDER=1` | PC2 builds tree-c and tree-r-last on the GPU. Off by default; worth it for 32 GiB and larger |
   | `FIL_PROOFS_MAX_GPU_COLUMN_BATCH_SIZE`, `FIL_PROOFS_MAX_GPU_TREE_BATCH_SIZE` | lower them if PC2 runs out of GPU memory |
-  | `FIL_PROOFS_USE_MULTICORE_SDR=1` | PC1 on several cores sharing a cache (the build has `multicore-sdr`) |
+  | `FIL_PROOFS_USE_MULTICORE_SDR=1` | PC1 on several cores sharing a cache (the build has `multicore-sdr`). Off by default, and then PC1 is single-threaded: set it on every sealing host (32 GiB: about 3 hours instead of 7-9) |
   | `BELLMAN_NO_GPU=1` | SNARKs and PoSt on the CPU although it is a GPU build |
   | `TMPDIR` | where the library keeps its GPU lock files (`bellman.gpu.lock`, `bellman.priority.lock`) |
 
